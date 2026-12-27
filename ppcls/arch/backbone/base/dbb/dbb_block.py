@@ -59,7 +59,9 @@ class IdentityBasedConv1x1(nn.Conv2D):
 
         assert channels % groups == 0
         input_dim = channels // groups
-        id_value = np.zeros((channels, input_dim, 1, 1))
+        # the dtype of the weight it is added to: numpy's default float64
+        # promotes the kernel, and re_parameterize() then mixes both types
+        id_value = np.zeros((channels, input_dim, 1, 1), dtype="float32")
         for i in range(channels):
             id_value[i, i % input_dim, 0, 0] = 1
         self.id_tensor = paddle.to_tensor(id_value)
