@@ -560,9 +560,10 @@ class Engine(object):
         assert self.mode == "export" or uniform_output_enabled
         if paddle.distributed.get_rank() != 0:
             return
+        # an eval_mode with its own metric (adaface) has no Metric.Eval
+        eval_metric = (self.config.get("Metric") or {}).get("Eval") or [{}]
         use_multilabel = self.config["Global"].get(
-            "use_multilabel",
-            False) or "ATTRMetric" in self.config["Metric"]["Eval"][0]
+            "use_multilabel", False) or "ATTRMetric" in eval_metric[0]
         model = self.model_ema.module if self.ema else self.model
         if hasattr(model, '_layers'):
             model = copy.deepcopy(model._layers)
