@@ -74,6 +74,10 @@ def load_dygraph_pretrain(model,
             pretrained_path,
             use_ssld=use_ssld,
             use_ssld_stage1_pretrained=use_ssld_stage1_pretrained)
+        if use_imagenet22k_pretrained or use_imagenet22kto1k_pretrained:
+            # some MODEL_URLS already name the 22kto1k file: write the suffix once
+            pretrained_path = pretrained_path.replace("_22kto1k_pretrained",
+                                                      "_pretrained")
         if use_imagenet22k_pretrained:
             pretrained_path = pretrained_path.replace("_pretrained",
                                                       "_22k_pretrained")
