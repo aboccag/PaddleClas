@@ -271,3 +271,51 @@ def test_exported_description_keeps_the_channel_count(tmp_path, config,
         if "NormalizeImage" in op
     ]
     assert norm["channel_num"] == channels == cfg["Global"]["image_shape"][0]
+
+
+def dumped_scale(tmp_path, cfg):
+    labels = tmp_path / "labels.txt"
+    labels.write_text("0 a\n1 b\n")
+    if cfg.get("Infer"):
+        cfg["Infer"]["PostProcess"]["class_id_map_file"] = str(labels)
+    cfg_utils.dump_infer_config(cfg, str(tmp_path / "i.yml"), [3, 224, 224])
+    ops = yaml.safe_load(
+        (tmp_path / "i.yml").read_text())["PreProcess"]["transform_ops"]
+    norm, = [op["NormalizeImage"] for op in ops if "NormalizeImage" in op]
+    return norm["scale"]
+
+
+def infer_normalize(cfg):
+    norm, = [
+        op["NormalizeImage"] for op in cfg["Infer"]["transforms"]
+        if "NormalizeImage" in op
+    ]
+    return norm
+
+
+@pytest.mark.parametrize("config,expected", [
+    ("ImageNet/ResNet/ResNet50.yaml", 1.0 / 255.0),
+    ("ImageNet/RedNet/RedNet26.yaml", 1.0),
+    ("ImageNet/EfficientNetV2/EfficientNetV2_S.yaml", 1.0),
+    ("Vehicle/ResNet50_ReID.yaml", 0.00392157),
+])
+def test_exported_scale_of_a_shipped_config(tmp_path, config, expected):
+    """A number has no split(): the training ended, then the export crashed."""
+    cfg = cfg_utils.get_config(
+        os.path.join(os.path.dirname(__file__), "../ppcls/configs", config))
+    assert dumped_scale(tmp_path, cfg) == expected
+
+
+@pytest.mark.parametrize("written", [
+    "1.0/255.0", "1./255.", 1.0 / 255.0, 0.00392157, "0.00392157", 1, None
+])
+def test_exported_scale_is_the_one_the_network_was_trained_with(tmp_path,
+                                                                written):
+    cfg = cfg_utils.get_config(
+        os.path.join(
+            os.path.dirname(__file__),
+            "../ppcls/configs/ImageNet/ResNet/ResNet50.yaml"))
+    norm = infer_normalize(cfg)
+    norm["scale"] = written
+    in_training = preprocess.NormalizeImage(**norm).scale
+    assert np.float32(dumped_scale(tmp_path, cfg)) == in_training
