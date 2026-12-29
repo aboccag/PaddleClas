@@ -101,6 +101,40 @@ from .model_zoo.adaface_ir_net import AdaFace_IR_18, AdaFace_IR_34, AdaFace_IR_5
 from .model_zoo.wideresnet import WideResNet
 from .model_zoo.uniformer import UniFormer_small, UniFormer_small_plus, UniFormer_small_plus_dim64, UniFormer_base, UniFormer_base_ls
 
+# models of upstream develop a61b03be, test branch only
+from .model_zoo.hiera import hiera_tiny_224, hiera_small_224, hiera_base_224, hiera_base_plus_224, hiera_large_224, hiera_huge_224, hiera_base_16x224, hiera_base_plus_16x224, hiera_large_16x224, hiera_huge_16x224
+from .legendary_models.mobilenet_v5 import MobileNetV5_300M, MobileNetV5_300m, MobileNetV5_300M_enc, MobileNetV5_300M_enc_cls, MobileNetV5_base
+from .model_zoo.mobileone import MobileOne_S0, MobileOne_S1, MobileOne_S2, MobileOne_S3, MobileOne_S4
+from .model_zoo.siglip import vit_base_patch16_siglip_256, vit_base_patch32_siglip_256, vit_large_patch16_siglip_256
+from .model_zoo.ghostnet_v3 import GhostNetV3_x0_5, GhostNetV3_x1_0, GhostNetV3_x1_3, GhostNetV3_x1_6
+from .model_zoo.regnet import RegNetY_200, RegNetY_400, RegNetY_600, RegNetY_800, RegNetY_1600, RegNetY_3200, RegNetY_4000, RegNetY_6400, RegNetY_8000, RegNetY_12000, RegNetY_16000, RegNetY_32000
+from .model_zoo.yolo26 import YOLO26n, YOLO26s, YOLO26m, YOLO26l, YOLO26x
+from .model_zoo.naflexvit import naflexvit_base_patch16_gap, naflexvit_base_patch16_par_gap, naflexvit_base_patch16_parfac_gap
+from .model_zoo.csatv2 import CSATv2_512, CSATv2_21m_512, CSATv2_21m_640
+from .model_zoo.deit3_vision_transformer import DeiT3_small_patch16_224, DeiT3_base_patch16_384, DeiT3_small_patch16_384, DeiT3_large_patch16_384, DeiT3_base_patch16_224, DeiT3_huge_patch14_224, DeiT3_medium_patch16_224, DeiT3_large_patch16_224
+from .model_zoo.convnext import ConvNeXtV2_atto, ConvNeXtV2_femto, ConvNeXtV2_pico, ConvNeXtV2_nano, ConvNeXtV2_tiny, ConvNeXtV2_base, ConvNeXtV2_large, ConvNeXtV2_huge
+from .model_zoo.xcit import XCiT_nano_12_p16_224, XCiT_nano_12_p16_224_distilled, XCiT_nano_12_p16_384_distilled, XCiT_tiny_12_p16_224, XCiT_tiny_12_p16_224_distilled, XCiT_tiny_12_p16_384_distilled, XCiT_tiny_24_p16_224, XCiT_tiny_24_p16_224_distilled, XCiT_tiny_24_p16_384_distilled, XCiT_small_12_p16_224, XCiT_small_12_p16_224_distilled, XCiT_small_12_p16_384_distilled, XCiT_small_24_p16_224, XCiT_small_24_p16_224_distilled, XCiT_small_24_p16_384_distilled, XCiT_medium_24_p16_224, XCiT_medium_24_p16_224_distilled, XCiT_medium_24_p16_384_distilled, XCiT_large_24_p16_224, XCiT_large_24_p16_224_distilled, XCiT_large_24_p16_384_distilled, XCiT_nano_12_p8_224, XCiT_nano_12_p8_224_distilled, XCiT_nano_12_p8_384_distilled, XCiT_tiny_12_p8_224, XCiT_tiny_12_p8_224_distilled, XCiT_tiny_12_p8_384_distilled, XCiT_tiny_24_p8_224, XCiT_tiny_24_p8_224_distilled, XCiT_tiny_24_p8_384_distilled, XCiT_small_12_p8_224, XCiT_small_12_p8_224_distilled, XCiT_small_12_p8_384_distilled, XCiT_small_24_p8_224, XCiT_small_24_p8_224_distilled, XCiT_small_24_p8_384_distilled, XCiT_medium_24_p8_224, XCiT_medium_24_p8_224_distilled, XCiT_medium_24_p8_384_distilled, XCiT_large_24_p8_224, XCiT_large_24_p8_224_distilled, XCiT_large_24_p8_384_distilled
+from .model_zoo.efficientformer_v2 import EfficientFormerV2, EfficientFormerV2_S0, EfficientFormerV2_S1, EfficientFormerV2_S2, EfficientFormerV2_L
+from .model_zoo.mvitv2 import MViTv2_tiny, MViTv2_small, MViTv2_base, MViTv2_large, MViTv2_small_cls, MViTv2_base_cls, MViTv2_large_cls, MViTv2_huge_cls
+from .model_zoo.iformer import iformer_small, iformer_small_384, iformer_base, iformer_base_384, iformer_large, iformer_large_384
+from .model_zoo.yolo11 import YOLO11_cls_n, YOLO11_cls_s, YOLO11_cls_m, YOLO11_cls_l, YOLO11_cls_x
+from .model_zoo.maxxvit import MaxxVit, create_maxvit, create_coatnet, MaxViT_tiny_tf_224, MaxViT_tiny_tf_384, MaxViT_tiny_tf_512, MaxViT_small_tf_224, MaxViT_small_tf_384, MaxViT_small_tf_512, MaxViT_base_tf_224, MaxViT_base_tf_384, MaxViT_base_tf_512, MaxViT_large_tf_224, MaxViT_large_tf_384, MaxViT_large_tf_512, CoAtNet_0_rw_224, CoAtNet_1_rw_224, CoAtNet_bn_0_rw_224, CoAtNet_nano_rw_224, CoAtNet_rmlp_1_rw_224, CoAtNet_rmlp_2_rw_224, CoAtNet_rmlp_nano_rw_224
+from .model_zoo.metaclip import MetaCLIP_B_16
+from .model_zoo.eva02 import EVA02_tiny_patch14_336, EVA02_small_patch14_336, EVA02_base_patch14_448, EVA02_large_patch14_448
+from .model_zoo.efficientvit import Efficientvit_B0, Efficientvit_B1, Efficientvit_B2, Efficientvit_B3, Efficientvit_L1, Efficientvit_L2, Efficientvit_L3
+from .model_zoo.fastvit import FastViT_T8, FastViT_T12, FastViT_SA12, FastViT_SA24, FastViT_SA36, FastViT_MA36
+from .model_zoo.edgenext import EdgeNeXt_XX_Small, EdgeNeXt_X_Small, EdgeNeXt_Small, EdgeNeXt_Base
+from .model_zoo.swiftformer import SwiftFormer_XS, SwiftFormer_S, SwiftFormer_L1, SwiftFormer_L3
+from .model_zoo.lowformer import LowFormer_b0, LowFormer_b1, LowFormer_b15, LowFormer_b3, LowFormer_e1, LowFormer_e2, LowFormer_e3
+from .model_zoo.cpubone import CPUBone_nano, CPUBone_t0, CPUBone_s0, CPUBone_b0_bfrobust, CPUBone_b1_bfrobust, CPUBone_b1_dwnorm, CPUBone_b2_bfrobust, CPUBone_b2pt5_dwnorm, CPUBone_b3
+from .model_zoo.shvit import SHViT_S1, SHViT_S2, SHViT_S3, SHViT_S4
+from .model_zoo.poolformer import PoolFormer_s12, PoolFormer_s24, PoolFormer_s36, PoolFormer_m36, PoolFormer_m48
+from .model_zoo.tinyvit import TinyViT_5M, TinyViT_11M, TinyViT_21M
+from .model_zoo.focalnet import FocalNet_tiny_srf, FocalNet_tiny_lrf, FocalNet_small_srf, FocalNet_small_lrf, FocalNet_base_srf, FocalNet_base_lrf
+from .model_zoo.inceptionnext import InceptionNeXt_atto, InceptionNeXt_tiny, InceptionNeXt_small, InceptionNeXt_base, InceptionNeXt_base_384
+from .model_zoo.mambavision import MambaVision_T, MambaVision_T2, MambaVision_S, MambaVision_B, MambaVision_B_21K, MambaVision_L, MambaVision_L_21K, MambaVision_L2, MambaVision_L2_512_21K, MambaVision_L3_256_21K, MambaVision_L3_512_21K
+from .model_zoo.mobileclip import MobileCLIP_S0, MobileCLIP_S1, MobileCLIP_S2, MobileCLIP_B, MobileCLIP_B_LT
+
 
 # help whl get all the models' api (class type) and components' api (func type)
 def get_apis():
