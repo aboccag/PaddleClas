@@ -319,3 +319,24 @@ def test_exported_scale_is_the_one_the_network_was_trained_with(tmp_path,
     norm["scale"] = written
     in_training = preprocess.NormalizeImage(**norm).scale
     assert np.float32(dumped_scale(tmp_path, cfg)) == in_training
+
+
+def test_every_imagenet_recipe_ends_with_the_channel_first_step():
+    """Infer.transforms is what an exported model is fed: without ToCHWImage the
+    network receives 384 channels of 384x3 (EfficientNetV2_S, 2026-12-29)."""
+    import glob
+    import yaml
+    configs = os.path.join(
+        os.path.dirname(__file__), "../ppcls/configs/ImageNet")
+    missing, seen = [], 0
+    for path in glob.glob(os.path.join(configs, "**/*.yaml"), recursive=True):
+        with open(path, encoding="utf-8") as f:
+            transforms = ((yaml.safe_load(f) or {}).get("Infer") or
+                          {}).get("transforms")
+        if not transforms:
+            continue
+        seen += 1
+        if not any("ToCHWImage" in t for t in transforms):
+            missing.append(os.path.relpath(path, configs))
+    assert seen > 250
+    assert missing == []

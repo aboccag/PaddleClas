@@ -133,6 +133,7 @@ Infer:
         mean: [128.0, 128.0, 128.0]
         std: [128.0, 128.0, 128.0]
         order: ""
+    - ToCHWImage:
   PostProcess:
     name: Topk
     topk: 5
