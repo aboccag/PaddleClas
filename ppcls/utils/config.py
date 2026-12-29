@@ -271,7 +271,8 @@ def dump_infer_config(inference_config, path, infer_shape):
         infer_cfg["Hpi"] = hpi_config
     for transform in transforms:
         if "NormalizeImage" in transform:
-            transform["NormalizeImage"]["channel_num"] = 3
+            # 4 for the NHWC recipes, whose network takes a padding channel
+            transform["NormalizeImage"].setdefault("channel_num", 3)
             scale_str = transform["NormalizeImage"]["scale"]
             numerator, denominator = scale_str.split('/')
             numerator, denominator = float(numerator), float(denominator)

@@ -1,5 +1,6 @@
 """Regression tests for the models that could not be exported to ONNX.
 
+    pip install "pytest<8"    (8 and later import the repository root as a package, which fails)
     CUDA_VISIBLE_DEVICES= python -m pytest tests/test_onnx_export_fixes.py -q
 """
 import os
@@ -8,12 +9,14 @@ import sys
 import numpy as np
 import paddle
 import pytest
+import yaml
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 paddle.set_device("cpu")
 
 from ppcls.arch.backbone.base.dbb.dbb_block import DiverseBranchBlock, IdentityBasedConv1x1
 from ppcls.arch.backbone.model_zoo import swin_transformer_v2 as swin
+from ppcls.data import create_operators, preprocess
 from ppcls.engine.engine import Engine
 from ppcls.utils import config as cfg_utils
 from ppcls.utils import logger, save_load
@@ -193,3 +196,78 @@ def test_export_without_an_eval_metric(tmp_path, metric, act):
         if n.endswith(".json")
     ][0].lower()
     assert ("softmax" in graph) == (act == "Softmax")
+
+
+def configs():
+    root = os.path.join(os.path.dirname(__file__), "..", "ppcls", "configs")
+    return sorted(
+        os.path.join(d, f)
+        for d, _, fs in os.walk(root) for f in fs if f.endswith(".yaml"))
+
+
+def operator_names(node):
+    """Every operator a config names, whatever dataset it sits in."""
+    if isinstance(node, dict):
+        for key, value in node.items():
+            if key in ("transform_ops", "transforms",
+                       "batch_transform_ops") and isinstance(value, list):
+                for op in value:
+                    if isinstance(op, dict):
+                        yield from op
+            yield from operator_names(value)
+    elif isinstance(node, list):
+        for value in node:
+            yield from operator_names(value)
+
+
+# configs that name an operator no file of this repository defines
+UNDEFINED = {
+    "ResNet50_UReID_infer.yaml": {"RandomCrop"},
+    "FixMatchCCSSL_cifar10_4000_4gpu.yaml": {"RawColorJitter"},
+    "FixMatchCCSSL_cifar100_10000_4gpu.yaml": {"RawColorJitter"},
+}
+
+
+def test_every_operator_a_config_names_can_be_built():
+    """BlurImage was defined and not imported: clarity_assessment could not train."""
+    missing = {}
+    for path in configs():
+        with open(path) as f:
+            names = set(operator_names(yaml.safe_load(f)))
+        absent = {n for n in names if not hasattr(preprocess, n)}
+        if absent:
+            missing[os.path.basename(path)] = absent
+    assert missing == UNDEFINED
+
+
+def test_blur_image_labels_its_own_images():
+    op, = create_operators([{"BlurImage": {"ratio": 1.0}}])
+    image = np.random.RandomState(0).randint(0, 255, (32, 32, 3), "uint8")
+    out = op({"img": image})
+    assert out["blur_image"] == 1 and (out["img"] != image).any()
+
+
+@pytest.mark.parametrize("config,channels", [
+    ("ImageNet/ResNet/ResNet50_amp_O1_ultra.yaml", 4),
+    ("ImageNet/ResNet/ResNet50_amp_O2_ultra.yaml", 4),
+    ("ImageNet/SENet/SE_ResNeXt101_32x4d_amp_O2_ultra.yaml", 4),
+    ("ImageNet/ResNet/ResNet50.yaml", 3),
+])
+def test_exported_description_keeps_the_channel_count(tmp_path, config,
+                                                      channels):
+    """Four channels in, "channel_num: 3" out: a reader fed one plane too few."""
+    root = os.path.join(os.path.dirname(__file__), "..")
+    labels = tmp_path / "labels.txt"
+    labels.write_text("0 a\n1 b\n")
+    cfg = cfg_utils.get_config(
+        os.path.join(root, "ppcls/configs", config),
+        overrides=[f"Infer.PostProcess.class_id_map_file={labels}"])
+    cfg_utils.dump_infer_config(cfg,
+                                str(tmp_path / "i.yml"),
+                                cfg["Global"]["image_shape"])
+    dumped = yaml.safe_load((tmp_path / "i.yml").read_text())
+    norm, = [
+        op["NormalizeImage"] for op in dumped["PreProcess"]["transform_ops"]
+        if "NormalizeImage" in op
+    ]
+    assert norm["channel_num"] == channels == cfg["Global"]["image_shape"][0]
