@@ -83,7 +83,7 @@ class InvertedResidual(nn.Layer):
                 sublayer=nn.Sequential(
                     ('conv', nn.Conv2D(
                         in_channels, hidden_dim, 1, bias_attr=False)),
-                    ('norm', nn.BatchNorm2D(hidden_dim)), ('act', nn.Silu())))
+                    ('norm', nn.BatchNorm2D(hidden_dim)), ('act', nn.Swish())))
 
         block.add_sublayer(
             name="conv_3x3",
@@ -97,7 +97,7 @@ class InvertedResidual(nn.Layer):
                     padding=dilation,
                     dilation=dilation,
                     groups=hidden_dim)), ('norm', nn.BatchNorm2D(hidden_dim)),
-                ('act', nn.Silu())))
+                ('act', nn.Swish())))
 
         block.add_sublayer(
             name="red_1x1",
@@ -177,7 +177,7 @@ class TransformerEncoder(nn.Layer):
         self.pre_norm_ffn = nn.Sequential(
             transformer_norm_layer(embed_dim),
             nn.Linear(embed_dim, ffn_latent_dim),
-            nn.Silu(),
+            nn.Swish(),
             nn.Dropout(p=ffn_dropout),
             nn.Linear(ffn_latent_dim, embed_dim),
             nn.Dropout(p=dropout))
@@ -227,14 +227,14 @@ class MobileViTV3Block(nn.Layer):
                 padding=padding,
                 dilation=dilation,
                 groups=in_channels)), ('norm', nn.BatchNorm2D(in_channels)),
-            ('act', nn.Silu()))
+            ('act', nn.Swish()))
         conv_1x1_in = nn.Sequential(('conv', nn.Conv2D(
             in_channels, transformer_dim, 1, bias_attr=False)))
 
         conv_1x1_out = nn.Sequential(
             ('conv', nn.Conv2D(
                 transformer_dim, in_channels, 1, bias_attr=False)),
-            ('norm', nn.BatchNorm2D(in_channels)), ('act', nn.Silu()))
+            ('norm', nn.BatchNorm2D(in_channels)), ('act', nn.Swish()))
         conv_3x3_out = None
 
         # For MobileViTV3: input+global --> local+global
@@ -246,7 +246,7 @@ class MobileViTV3Block(nn.Layer):
                     in_channels,
                     1,
                     bias_attr=False)), ('norm', nn.BatchNorm2D(in_channels)),
-                ('act', nn.Silu()))
+                ('act', nn.Swish()))
 
         super().__init__()
         self.local_rep = nn.Sequential()
@@ -466,7 +466,7 @@ class LinearAttnFFN(nn.Layer):
         self.pre_norm_ffn = nn.Sequential(
             norm_layer(num_channels=embed_dim),
             nn.Conv2D(embed_dim, ffn_latent_dim, 1),
-            nn.Silu(),
+            nn.Swish(),
             nn.Dropout(p=ffn_dropout),
             nn.Conv2D(ffn_latent_dim, embed_dim, 1),
             nn.Dropout(p=dropout))
@@ -509,7 +509,7 @@ class MobileViTV3BlockV2(nn.Layer):
                 padding=padding,
                 dilation=dilation,
                 groups=in_channels)), ('norm', nn.BatchNorm2D(in_channels)),
-            ('act', nn.Silu()))
+            ('act', nn.Swish()))
         conv_1x1_in = nn.Sequential(('conv', nn.Conv2D(
             in_channels, cnn_out_dim, 1, bias_attr=False)))
 
@@ -655,7 +655,7 @@ class MobileViTV3(nn.Layer):
                 bias_attr=False,
                 stride=2,
                 padding=1)), ('norm', nn.BatchNorm2D(out_channels)),
-            ('act', nn.Silu()))
+            ('act', nn.Swish()))
 
         in_channels = out_channels
         self.layer_1, out_channels = self._make_layer(
@@ -690,7 +690,7 @@ class MobileViTV3(nn.Layer):
             self.conv_1x1_exp = nn.Sequential(
                 ('conv', nn.Conv2D(
                     in_channels, out_channels, 1, bias_attr=False)),
-                ('norm', nn.BatchNorm2D(out_channels)), ('act', nn.Silu()))
+                ('norm', nn.BatchNorm2D(out_channels)), ('act', nn.Swish()))
 
         self.classifier = nn.Sequential()
         self.classifier.add_sublayer(

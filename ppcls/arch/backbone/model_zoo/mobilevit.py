@@ -68,7 +68,7 @@ class ConvBnAct(nn.Layer):
             weight_attr=ParamAttr(initializer=KaimingUniform()),
             bias_attr=bias_attr)
         self.norm = nn.BatchNorm2D(out_channels)
-        self.act = nn.Silu()
+        self.act = nn.Swish()
 
     def forward(self, inputs):
         out = self.conv(inputs)
@@ -104,7 +104,7 @@ class Mlp(nn.Layer):
             weight_attr=w_attr_2,
             bias_attr=b_attr_2)
 
-        self.act = nn.Silu()
+        self.act = nn.Swish()
         self.dropout1 = nn.Dropout(dropout)
         self.dropout2 = nn.Dropout(dropout)
 

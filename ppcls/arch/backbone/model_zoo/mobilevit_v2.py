@@ -73,7 +73,7 @@ class InvertedResidual(nn.Layer):
                 sublayer=nn.Sequential(
                     ('conv', nn.Conv2D(
                         in_channels, hidden_dim, 1, bias_attr=False)),
-                    ('norm', nn.BatchNorm2D(hidden_dim)), ('act', nn.Silu())))
+                    ('norm', nn.BatchNorm2D(hidden_dim)), ('act', nn.Swish())))
 
         block.add_sublayer(
             name="conv_3x3",
@@ -87,7 +87,7 @@ class InvertedResidual(nn.Layer):
                     padding=dilation,
                     dilation=dilation,
                     groups=hidden_dim)), ('norm', nn.BatchNorm2D(hidden_dim)),
-                ('act', nn.Silu())))
+                ('act', nn.Swish())))
 
         block.add_sublayer(
             name="red_1x1",
@@ -167,7 +167,7 @@ class LinearAttnFFN(nn.Layer):
         self.pre_norm_ffn = nn.Sequential(
             norm_layer(num_channels=embed_dim),
             nn.Conv2D(embed_dim, ffn_latent_dim, 1),
-            nn.Silu(),
+            nn.Swish(),
             nn.Dropout(p=ffn_dropout),
             nn.Conv2D(ffn_latent_dim, embed_dim, 1),
             nn.Dropout(p=dropout))
@@ -210,7 +210,7 @@ class MobileViTV2Block(nn.Layer):
                 padding=padding,
                 dilation=dilation,
                 groups=in_channels)), ('norm', nn.BatchNorm2D(in_channels)),
-            ('act', nn.Silu()))
+            ('act', nn.Swish()))
         conv_1x1_in = nn.Sequential(('conv', nn.Conv2D(
             in_channels, cnn_out_dim, 1, bias_attr=False)))
 
@@ -334,7 +334,7 @@ class MobileViTV2(nn.Layer):
                 bias_attr=False,
                 stride=2,
                 padding=1)), ('norm', nn.BatchNorm2D(out_channels)),
-            ('act', nn.Silu()))
+            ('act', nn.Swish()))
 
         in_channels = out_channels
         self.layer_1, out_channels = self._make_layer(
